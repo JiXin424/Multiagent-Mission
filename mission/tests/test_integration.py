@@ -32,7 +32,7 @@ class TestFullMissionFlow:
 
         worker_call_count = 0
 
-        def mock_launch_fn(system_prompt, user_prompt, timeout):
+        def mock_launch_fn(system_prompt, user_prompt, timeout, role="worker"):
             nonlocal worker_call_count
             if "Task Assignment" in user_prompt:
                 worker_call_count += 1
@@ -92,7 +92,7 @@ class TestFullMissionFlow:
 
         validator_call_count = 0
 
-        def fake_launch(system_prompt, user_prompt, timeout):
+        def fake_launch(system_prompt, user_prompt, timeout, role="worker"):
             nonlocal validator_call_count
             if "Validation Assignment" in user_prompt:
                 validator_call_count += 1

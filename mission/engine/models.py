@@ -5,6 +5,24 @@ from enum import Enum
 from pydantic import BaseModel, Field, field_validator
 
 
+class BudgetEntry(BaseModel):
+    role: str
+    feature_id: str | None = None
+    duration_seconds: float
+    exit_code: int
+    success: bool
+
+
+class LogEntry(BaseModel):
+    timestamp: str
+    event: str
+    role: str
+    feature_id: str | None = None
+    duration_seconds: float | None = None
+    success: bool | None = None
+    detail: str | None = None
+
+
 class FeatureStatus(str, Enum):
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
@@ -124,6 +142,12 @@ class MissionConfig(BaseModel):
     workspace_mode: str = "standalone"  # "standalone" | "direct"
     budget_usd: float = 10.0
     prompt_dir: str = "prompts"
+    role_models: dict[str, str] = Field(default_factory=dict)
+    allowed_tools: str = "Bash,Edit,Read,Write"
+    settings_path: str = ""
+
+    def get_model_for_role(self, role: str) -> str:
+        return self.role_models.get(role, self.model)
 
     @field_validator("max_retries")
     @classmethod

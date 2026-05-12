@@ -61,6 +61,11 @@ class AgentManager:
         if prev_handoff.exists():
             handoff_text = prev_handoff.read_text(encoding="utf-8")
 
+        validation_text = ""
+        prev_validation = self.workdir / ".mission" / "validations" / f"{feature.id}_validation.json"
+        if prev_validation.exists():
+            validation_text = prev_validation.read_text(encoding="utf-8")
+
         parts = [
             f"# Task Assignment\n",
             f"**Feature ID**: {feature.id}",
@@ -70,7 +75,14 @@ class AgentManager:
             contract_text or "No contract found. Follow best practices.",
         ]
         if handoff_text:
-            parts.append(f"\n## Previous Handoff (if retry)\n```json\n{handoff_text}\n```")
+            parts.append(f"\n## Previous Handoff (this is a retry)\n```json\n{handoff_text}\n```")
+
+        if validation_text:
+            parts.append(
+                f"\n## Previous Validation Report (fix these issues)\n"
+                f"This validation FAILED. You must address the specific failures below.\n"
+                f"```json\n{validation_text}\n```"
+            )
 
         parts.extend([
             f"\n## Instructions",
@@ -126,17 +138,17 @@ class AgentManager:
             f"5. Each Feature should be scoped to <= 2 hours of work.",
         ])
 
-    def _launch_agent(self, system_prompt: str, user_prompt: str, timeout_seconds: float) -> AgentResult:
-        settings_path = str(self.workdir / ".claude" / "settings.local.json")
+    def _launch_agent(self, system_prompt: str, user_prompt: str, timeout_seconds: float, role: str = "worker") -> AgentResult:
+        settings_path = self.config.settings_path or str(self.workdir / ".claude" / "settings.local.json")
         if not Path(settings_path).exists():
             settings_path = "/code/Multiagent/.claude/settings.local.json"
 
         cmd = [
             "claude", "-p",
             "--append-system-prompt", system_prompt,
-            "--model", self.config.model,
+            "--model", self.config.get_model_for_role(role),
             "--output-format", "json",
-            "--allowedTools", "Bash,Edit,Read,Write",
+            "--allowedTools", self.config.allowed_tools,
             "--settings", settings_path,
         ]
         start = time.monotonic()
@@ -174,16 +186,16 @@ class AgentManager:
         system_prompt = self.load_prompt_template("worker")
         user_prompt = self.build_worker_prompt(feature)
         timeout = feature.estimated_time_minutes * 60 * self.config.timeout_multiplier
-        return self._launch_agent(system_prompt, user_prompt, timeout)
+        return self._launch_agent(system_prompt, user_prompt, timeout, role="worker")
 
     def launch_validator(self, feature: Feature) -> AgentResult:
         system_prompt = self.load_prompt_template("validator")
         user_prompt = self.build_validator_prompt(feature)
         timeout = feature.estimated_time_minutes * 60 * self.config.timeout_multiplier
-        return self._launch_agent(system_prompt, user_prompt, timeout)
+        return self._launch_agent(system_prompt, user_prompt, timeout, role="validator")
 
     def launch_orchestrator(self, goal: str) -> AgentResult:
         system_prompt = self.load_prompt_template("orchestrator")
         user_prompt = self.build_orchestrator_prompt(goal)
         timeout = 600.0
-        return self._launch_agent(system_prompt, user_prompt, timeout)
+        return self._launch_agent(system_prompt, user_prompt, timeout, role="orchestrator")

@@ -50,6 +50,16 @@ def cmd_run(args: argparse.Namespace) -> None:
     print(f"Mission status: {meta.status if meta else 'unknown'}")
 
 
+def cmd_serve(args: argparse.Namespace) -> None:
+    workdir = get_workdir(args)
+    import uvicorn
+    from server.app import create_app
+    app = create_app(workdir)
+    print(f"Mission Control serving at http://localhost:{args.port}")
+    print(f"Watching: {workdir}")
+    uvicorn.run(app, host="0.0.0.0", port=args.port, log_level="info")
+
+
 def cmd_status(args: argparse.Namespace) -> None:
     workdir = get_workdir(args)
     sm = StateManager(workdir)
@@ -88,6 +98,10 @@ def cli() -> None:
     p_run.add_argument("goal", help="Mission goal description")
     p_run.add_argument("--auto-approve", action="store_true", help="Skip manual approval")
     p_run.set_defaults(func=cmd_run)
+
+    p_serve = sub.add_parser("serve", help="Start Mission Control web server")
+    p_serve.add_argument("--port", type=int, default=8000, help="Port (default: 8000)")
+    p_serve.set_defaults(func=cmd_serve)
 
     p_status = sub.add_parser("status", help="Show mission status")
     p_status.set_defaults(func=cmd_status)
