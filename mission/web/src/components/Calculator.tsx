@@ -160,38 +160,57 @@ export default function Calculator() {
     else if (e.key === 'Backspace') backspace()
   }, [inputDigit, inputDot, handleOperator, equals, clear, backspace])
 
+  const buttons = [
+    { label: 'C', onClick: clear },
+    { label: '⌫', onClick: backspace },
+    { label: '%', onClick: percent },
+    { label: '÷', onClick: () => handleOperator('/') },
+    { label: '7', onClick: () => inputDigit('7') },
+    { label: '8', onClick: () => inputDigit('8') },
+    { label: '9', onClick: () => inputDigit('9') },
+    { label: '×', onClick: () => handleOperator('*') },
+    { label: '4', onClick: () => inputDigit('4') },
+    { label: '5', onClick: () => inputDigit('5') },
+    { label: '6', onClick: () => inputDigit('6') },
+    { label: '−', onClick: () => handleOperator('-') },
+    { label: '1', onClick: () => inputDigit('1') },
+    { label: '2', onClick: () => inputDigit('2') },
+    { label: '3', onClick: () => inputDigit('3') },
+    { label: '+', onClick: () => handleOperator('+') },
+    { label: '0', onClick: () => inputDigit('0') },
+    { label: '.', onClick: inputDot },
+    { label: '+/-', onClick: toggleSign },
+    { label: '=', onClick: equals },
+  ]
+
   return (
-    <div className="calculator" onKeyDown={handleKeyDown} tabIndex={0}>
-      <div className="calculator-display" data-testid="calc-display">
-        <div className="calculator-expression">
+    <div
+      className="w-full max-w-[320px] mx-auto font-[var(--font-mono)]"
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+    >
+      <div
+        data-testid="calc-display"
+        className="bg-[var(--c-bg-card)] border border-[var(--c-border)] rounded-lg p-4 mb-2 text-right min-h-[80px] flex flex-col justify-end"
+      >
+        <div className="text-xs text-[var(--c-text-dim)] mb-1">
           {state.firstOperand !== null && state.operator
             ? `${state.firstOperand} ${opSymbol[state.operator]}`
             : ' '}
         </div>
-        <div className="calculator-value">{state.display}</div>
-        {state.error && <div className="calculator-error">{state.error}</div>}
+        <div className="text-[28px] font-semibold text-[var(--c-text-bright)] break-all">{state.display}</div>
+        {state.error && <div className="text-xs text-[var(--c-accent3)] mt-1">{state.error}</div>}
       </div>
-      <div className="calculator-grid">
-        <button onClick={clear}>C</button>
-        <button onClick={backspace}>{'⌫'}</button>
-        <button onClick={percent}>%</button>
-        <button onClick={() => handleOperator('/')}>{'÷'}</button>
-        <button onClick={() => inputDigit('7')}>7</button>
-        <button onClick={() => inputDigit('8')}>8</button>
-        <button onClick={() => inputDigit('9')}>9</button>
-        <button onClick={() => handleOperator('*')}>{'×'}</button>
-        <button onClick={() => inputDigit('4')}>4</button>
-        <button onClick={() => inputDigit('5')}>5</button>
-        <button onClick={() => inputDigit('6')}>6</button>
-        <button onClick={() => handleOperator('-')}>{'−'}</button>
-        <button onClick={() => inputDigit('1')}>1</button>
-        <button onClick={() => inputDigit('2')}>2</button>
-        <button onClick={() => inputDigit('3')}>3</button>
-        <button onClick={() => handleOperator('+')}>+</button>
-        <button onClick={() => inputDigit('0')}>0</button>
-        <button onClick={inputDot}>.</button>
-        <button onClick={toggleSign}>+/-</button>
-        <button onClick={equals}>=</button>
+      <div className="grid grid-cols-4 gap-1">
+        {buttons.map(({ label, onClick }) => (
+          <button
+            key={label}
+            onClick={onClick}
+            className="font-[var(--font-mono)] text-base py-3.5 border border-[var(--c-border)] rounded-md bg-[var(--c-bg-card)] text-[var(--c-text)] cursor-pointer transition-all duration-150 hover:bg-[rgba(0,240,255,0.08)] hover:border-[var(--c-border-active)] active:scale-95"
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   )
