@@ -1,5 +1,7 @@
+import math
+
 import pytest
-from calculator import add, subtract, multiply, divide
+from calculator import add, subtract, multiply, divide, sin, cos, tan
 
 
 class TestAdd:
@@ -91,3 +93,72 @@ class TestDivide:
     def test_zero_divisor_message(self):
         with pytest.raises(ValueError, match="division by zero"):
             divide(1, 0)
+
+
+class TestSin:
+    def test_sin_zero(self):
+        assert sin(0) == 0.0
+
+    def test_sin_pi_over_2(self):
+        assert sin(math.pi / 2) == pytest.approx(1.0)
+
+    def test_sin_pi(self):
+        assert sin(math.pi) == pytest.approx(0.0)
+
+    def test_sin_negative(self):
+        assert sin(-math.pi / 2) == pytest.approx(-1.0)
+
+    def test_sin_int_input(self):
+        assert isinstance(sin(1), float)
+
+    def test_sin_float_input(self):
+        assert isinstance(sin(1.0), float)
+
+
+class TestCos:
+    def test_cos_zero(self):
+        assert cos(0) == 1.0
+
+    def test_cos_pi(self):
+        assert cos(math.pi) == pytest.approx(-1.0)
+
+    def test_cos_pi_over_2(self):
+        assert cos(math.pi / 2) == pytest.approx(0.0)
+
+    def test_cos_negative(self):
+        assert cos(-math.pi) == pytest.approx(-1.0)
+
+    def test_cos_int_input(self):
+        assert isinstance(cos(1), float)
+
+    def test_cos_float_input(self):
+        assert isinstance(cos(1.0), float)
+
+
+class TestTan:
+    def test_tan_zero(self):
+        assert tan(0) == 0.0
+
+    def test_tan_pi_over_4(self):
+        assert tan(math.pi / 4) == pytest.approx(1.0)
+
+    def test_tan_pi_over_2_raises(self):
+        with pytest.raises(ValueError):
+            tan(math.pi / 2)
+
+    def test_tan_negative_pi_over_2_raises(self):
+        with pytest.raises(ValueError):
+            tan(-math.pi / 2)
+
+    def test_tan_3pi_over_2_raises(self):
+        with pytest.raises(ValueError):
+            tan(3 * math.pi / 2)
+
+    def test_tan_negative(self):
+        assert tan(-math.pi / 4) == pytest.approx(-1.0)
+
+    def test_tan_int_input(self):
+        assert isinstance(tan(1), float)
+
+    def test_tan_float_input(self):
+        assert isinstance(tan(1.0), float)
