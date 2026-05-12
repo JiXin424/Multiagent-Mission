@@ -35,7 +35,7 @@ describe('Calculator Visual UI', () => {
 // --- F001: State management tests ---
 
 describe('Calculator digit input (F001)', () => {
-  test('clicking digit buttons 5 then 3 updates display to "53"', () => {
+  test('clicking digit buttons 5 then 3 updates display to 53', () => {
     render(<Calculator />)
     clickButton('5')
     clickButton('3')
