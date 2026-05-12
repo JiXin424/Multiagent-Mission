@@ -34,7 +34,7 @@ class TestE2ESmoke:
         assert "sonnet" in cmd
         assert "--output-format" in cmd
         assert "json" in cmd
-        assert "--dangerously-skip-permissions" in cmd
+        assert "--allowedTools" in cmd
 
     def test_mission_dir_structure_created(self, mission_dir: Path):
         from engine.state_manager import StateManager

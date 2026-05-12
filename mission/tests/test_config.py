@@ -21,7 +21,7 @@ class TestLoadConfig:
 
     def test_load_returns_defaults_when_no_file(self, mission_dir: Path):
         config = load_config(mission_dir)
-        assert config.model == "sonnet"
+        assert config.model == "glm-5-turbo"
         assert config.max_retries == 3
         assert config.budget_usd == 10.0
 

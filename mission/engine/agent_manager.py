@@ -127,12 +127,17 @@ class AgentManager:
         ])
 
     def _launch_agent(self, system_prompt: str, user_prompt: str, timeout_seconds: float) -> AgentResult:
+        settings_path = str(self.workdir / ".claude" / "settings.local.json")
+        if not Path(settings_path).exists():
+            settings_path = "/code/Multiagent/.claude/settings.local.json"
+
         cmd = [
             "claude", "-p",
             "--append-system-prompt", system_prompt,
             "--model", self.config.model,
             "--output-format", "json",
-            "--dangerously-skip-permissions",
+            "--allowedTools", "Bash,Edit,Read,Write",
+            "--settings", settings_path,
         ]
         start = time.monotonic()
         proc = subprocess.Popen(

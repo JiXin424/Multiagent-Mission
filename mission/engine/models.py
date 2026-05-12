@@ -117,7 +117,7 @@ class ValidationReport(BaseModel):
 
 
 class MissionConfig(BaseModel):
-    model: str = "sonnet"
+    model: str = "glm-5-turbo"
     max_retries: int = 3
     max_fix_ratio: float = 0.5
     timeout_multiplier: float = 1.5

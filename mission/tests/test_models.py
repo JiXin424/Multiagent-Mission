@@ -140,7 +140,7 @@ class TestValidationReport:
 class TestMissionConfig:
     def test_config_defaults(self):
         c = MissionConfig()
-        assert c.model == "sonnet"
+        assert c.model == "glm-5-turbo"
         assert c.max_retries == 3
         assert c.max_fix_ratio == 0.5
         assert c.workspace_mode == "standalone"
