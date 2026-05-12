@@ -19,7 +19,7 @@ describe('Calculator Visual UI', () => {
     expect(display).toHaveTextContent('0')
   })
 
-  const requiredButtons = ['0','1','2','3','4','5','6','7','8','9','+','−','×','÷','=','C','⌫','.']
+  const requiredButtons = ['0','1','2','3','4','5','6','7','8','9','+','−','×','÷','=','C','⌫','.','%','+/-']
   test.each(requiredButtons)('renders button "%s"', (label) => {
     render(<Calculator />)
     expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
@@ -29,6 +29,17 @@ describe('Calculator Visual UI', () => {
     const { container } = render(<Calculator />)
     const grid = container.querySelector('.grid-cols-4')
     expect(grid).not.toBeNull()
+  })
+})
+
+// --- F001: State management tests ---
+
+describe('Calculator digit input (F001)', () => {
+  test('clicking digit buttons 5 then 3 updates display to "53"', () => {
+    render(<Calculator />)
+    clickButton('5')
+    clickButton('3')
+    expect(screen.getByTestId('calc-display')).toHaveTextContent('53')
   })
 })
 
