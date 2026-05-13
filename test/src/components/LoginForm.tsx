@@ -22,6 +22,7 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
       return
     }
 
+    // TODO: Replace with real authentication before production use
     if (username !== 'admin' || password !== 'admin') {
       setError('Invalid username or password')
       return
