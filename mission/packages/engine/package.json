@@ -1,0 +1,15 @@
+{
+  "name": "@mission/engine",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": { "mission": "dist/cli.js" },
+  "scripts": { "build": "tsc", "test": "vitest run", "dev": "tsc --watch" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.52.0",
+    "@mission/shared": "workspace:*",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": { "typescript": "^5.5.0", "vitest": "^3.2.4" }
+}

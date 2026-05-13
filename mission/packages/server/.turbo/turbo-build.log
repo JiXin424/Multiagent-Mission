@@ -1,0 +1,4 @@
+
+> @mission/server@0.1.0 build /code/Multiagent/mission/packages/server
+> tsc
+
