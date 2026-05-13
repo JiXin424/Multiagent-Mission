@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="100%" stop-color="#7b61ff"/>
+    </linearGradient>
+  </defs>
+  <polygon points="16,1 30,9 30,23 16,31 2,23 2,9" fill="none" stroke="url(#g)" stroke-width="2"/>
+  <polygon points="16,6 25,11 25,21 16,26 7,21 7,11" fill="url(#g)" opacity="0.2"/>
+  <text x="16" y="20" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#00f0ff">M</text>
+</svg>
