@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import LoginForm from '../LoginForm'
 
@@ -23,11 +23,13 @@ describe('LoginForm', () => {
 
     await user.click(screen.getByRole('button', { name: /login|登录|submit/i }))
 
-    const errors = document.querySelectorAll('[data-testid="field-error"]')
-    expect(errors.length).toBeGreaterThanOrEqual(2)
-    errors.forEach(el => {
-      const text = el.textContent?.toLowerCase() || ''
-      expect(text).toMatch(/required|请输入/)
+    await waitFor(() => {
+      const errors = document.querySelectorAll('[data-testid="field-error"]')
+      expect(errors.length).toBeGreaterThanOrEqual(2)
+      errors.forEach(el => {
+        const text = el.textContent?.toLowerCase() || ''
+        expect(text).toMatch(/required|请输入/)
+      })
     })
   })
 
@@ -39,7 +41,9 @@ describe('LoginForm', () => {
     await user.type(screen.getByLabelText('password'), 'wrong')
     await user.click(screen.getByRole('button', { name: /login|登录|submit/i }))
 
-    expect(screen.getByText(/invalid|错误|incorrect/i)).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByText(/invalid|错误|incorrect/i)).toBeInTheDocument()
+    })
   })
 
   it('A002-4: calls auth login with admin/admin on correct credentials', async () => {
@@ -50,8 +54,10 @@ describe('LoginForm', () => {
     await user.type(screen.getByLabelText('password'), 'admin')
     await user.click(screen.getByRole('button', { name: /login|登录|submit/i }))
 
-    expect(mockLogin).toHaveBeenCalledOnce()
-    expect(mockLogin).toHaveBeenCalledWith({ username: 'admin', password: 'admin' })
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalledOnce()
+      expect(mockLogin).toHaveBeenCalledWith({ username: 'admin', password: 'admin' })
+    })
   })
 
   it('A002-5: password input has type="password"', () => {

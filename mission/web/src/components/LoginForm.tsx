@@ -43,6 +43,7 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
           id="username"
           aria-label="username"
           type="text"
+          autoComplete="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
@@ -57,6 +58,7 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
           id="password"
           aria-label="password"
           type="password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
