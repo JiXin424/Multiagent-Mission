@@ -6,6 +6,7 @@
   "scripts": {
     "build": "turbo build",
     "test": "turbo test",
+    "mission": "node packages/server/dist/cli.js",
     "dev:engine": "pnpm --filter @mission/engine dev",
     "dev:server": "pnpm --filter @mission/server dev",
     "dev:web": "pnpm --filter @mission/web dev"

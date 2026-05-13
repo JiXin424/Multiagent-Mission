@@ -4,6 +4,7 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "bin": { "mission": "dist/cli.js" },
   "scripts": { "build": "tsc", "test": "vitest run", "dev": "tsc --watch" },
   "dependencies": {
     "@mission/engine": "workspace:*",
