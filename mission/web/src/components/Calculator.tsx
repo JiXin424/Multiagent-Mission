@@ -186,28 +186,28 @@ export default function Calculator() {
 
   return (
     <div
-      className="w-full max-w-[320px] mx-auto font-[var(--font-mono)]"
+      className="calculator"
       onKeyDown={handleKeyDown}
       tabIndex={0}
     >
       <div
         data-testid="calc-display"
-        className="bg-[var(--c-bg-card)] border border-[var(--c-border)] rounded-lg p-4 mb-2 text-right min-h-[80px] flex flex-col justify-end"
+        className="calculator-display"
       >
-        <div className="text-xs text-[var(--c-text-dim)] mb-1">
+        <div className="calculator-expression">
           {state.firstOperand !== null && state.operator
             ? `${state.firstOperand} ${opSymbol[state.operator]}`
             : ' '}
         </div>
-        <div className="text-[28px] font-semibold text-[var(--c-text-bright)] break-all">{state.display}</div>
-        {state.error && <div className="text-xs text-[var(--c-accent3)] mt-1">{state.error}</div>}
+        <div className="calculator-value">{state.display}</div>
+        {state.error && <div className="calculator-error">{state.error}</div>}
       </div>
-      <div className="grid grid-cols-4 gap-1">
+      <div className="calculator-grid grid-cols-4">
         {buttons.map(({ label, onClick }) => (
           <button
             key={label}
             onClick={onClick}
-            className="font-[var(--font-mono)] text-base py-3.5 border border-[var(--c-border)] rounded-md bg-[var(--c-bg-card)] text-[var(--c-text)] cursor-pointer transition-all duration-150 hover:bg-[rgba(0,240,255,0.08)] hover:border-[var(--c-border-active)] active:scale-95"
+            aria-label={label}
           >
             {label}
           </button>

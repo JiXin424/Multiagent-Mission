@@ -28,7 +28,7 @@ describe('F004: Calculator Integration into Launch View', () => {
   test('Calculator uses project design tokens in display area', () => {
     const { container } = render(<LaunchView lang="en" />)
     const display = screen.getByTestId('calc-display')
-    expect(display.className).toContain('border')
+    expect(display.className).toContain('calculator-display')
     expect(container.querySelector('.grid-cols-4')).not.toBeNull()
   })
 

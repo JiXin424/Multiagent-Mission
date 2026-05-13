@@ -39,6 +39,13 @@ describe('Calculator Visual UI', () => {
     const grid = container.querySelector('.grid-cols-4')
     expect(grid).not.toBeNull()
   })
+
+  test('wrapper is keyboard-focusable with tabIndex={0}', () => {
+    const { container } = render(<Calculator />)
+    const wrapper = container.firstChild as HTMLElement
+    expect(wrapper).not.toBeNull()
+    expect(wrapper.getAttribute('tabIndex')).toBe('0')
+  })
 })
 
 // --- F001: State management tests ---
