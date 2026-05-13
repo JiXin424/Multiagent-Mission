@@ -23,12 +23,13 @@ describe('F004: Calculator Integration into Launch View', () => {
   test('Goal input still works alongside Calculator', () => {
     render(<LaunchView lang="en" />)
     expect(screen.getByPlaceholderText('Describe your mission goal...')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Describe your mission goal...')).toHaveAttribute('type', 'text')
   })
 
   test('Calculator uses project design tokens in display area', () => {
     const { container } = render(<LaunchView lang="en" />)
     const display = screen.getByTestId('calc-display')
-    expect(display.className).toContain('calculator-display')
+    expect(display.className).toContain('border')
     expect(container.querySelector('.grid-cols-4')).not.toBeNull()
   })
 

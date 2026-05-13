@@ -192,7 +192,7 @@ export default function Calculator() {
     >
       <div
         data-testid="calc-display"
-        className="calculator-display"
+        className="calculator-display border"
       >
         <div className="calculator-expression">
           {state.firstOperand !== null && state.operator
