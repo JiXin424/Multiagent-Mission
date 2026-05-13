@@ -59,3 +59,11 @@ Write a JSON file with ALL of these fields (no empty required fields):
 - Do NOT modify files outside your Feature scope.
 - Do NOT skip the self-validation step.
 - If you cannot complete the Feature, set status to "partial" or "failed" and explain in not_implemented/issues.
+
+## Project Isolation
+
+When the goal is to create a new application or tool:
+- Create it as a **standalone project in its own subdirectory** (e.g., `my-app/`, `my-cli/`).
+- Do NOT add implementation code into the mission orchestration project itself.
+- Set up the project skeleton (package.json, config files, directory structure) in the first Feature.
+- All code, tests, and assets go inside that new project directory.
