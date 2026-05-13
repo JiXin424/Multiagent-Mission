@@ -23,11 +23,11 @@ def client(mission_dir: Path):
 def populated_client(client, mission_dir: Path):
     sm = StateManager(mission_dir)
     sm.save_metadata(MissionMetadata(
-        id="M001", goal="Build calculator", created_at="2026-05-12T12:00:00Z",
+        id="M001", goal="Build project module", created_at="2026-05-12T12:00:00Z",
         status="running", approved=True,
     ))
     sm.save_features(FeatureList(mission_id="M001", features=[
-        Feature(id="F001", title="Calculator core", description="Add/multiply", order=1,
+        Feature(id="F001", title="Core module", description="Add/multiply", order=1,
                 assertion_ids=["A001-1", "A001-2"]),
         Feature(id="F002", title="Tests", description="Test suite", order=2,
                 depends_on=["F001"], status=FeatureStatus.COMPLETED),
@@ -53,7 +53,7 @@ class TestMissionAPI:
         assert resp.status_code == 200
         data = resp.json()
         assert data["id"] == "M001"
-        assert data["goal"] == "Build calculator"
+        assert data["goal"] == "Build project module"
         assert data["status"] == "running"
 
     def test_get_mission_not_found(self, client):
