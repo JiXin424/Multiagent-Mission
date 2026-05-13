@@ -19,6 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [username, setUsername] = useState<string | null>(null)
 
   useEffect(() => {
+    // NOTE: localStorage-based auth is demo-only and vulnerable to XSS session theft.
     const stored = localStorage.getItem('auth')
     if (stored) {
       try {
@@ -34,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   function login(user: string, password: string): boolean {
+    // TODO: Replace with real authentication before production use
     if (user === 'admin' && password === 'admin') {
       setIsAuthenticated(true)
       setUsername(user)

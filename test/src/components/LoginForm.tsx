@@ -22,9 +22,15 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
       return
     }
 
+    if (username !== 'admin' || password !== 'admin') {
+      setError('Invalid username or password')
+      return
+    }
+
+    localStorage.setItem('auth', JSON.stringify({ isAuthenticated: true, username }))
     const success = onLogin(username, password)
     if (!success) {
-      setError('Invalid username or password')
+      localStorage.removeItem('auth')
     }
   }
 

@@ -1,15 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { AuthProvider } from '../hooks/useAuth'
 import App from '../App'
 
 function renderApp(initialRoute = '/login') {
   return render(
     <MemoryRouter initialEntries={[initialRoute]}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <App />
     </MemoryRouter>,
   )
 }
