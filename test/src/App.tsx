@@ -1,7 +1,7 @@
 function App() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <h1 className="text-3xl font-bold text-gray-900">Welcome</h1>
+      <h1 className="text-2xl font-bold text-gray-900">Test App</h1>
     </div>
   )
 }
