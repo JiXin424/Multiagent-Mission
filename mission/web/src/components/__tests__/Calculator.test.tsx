@@ -19,6 +19,15 @@ describe('Calculator Visual UI', () => {
     expect(display).toHaveTextContent('0')
   })
 
+  test('display shows pending expression after operator', () => {
+    render(<Calculator />)
+    clickButton('8')
+    clickButton('+')
+    const display = screen.getByTestId('calc-display')
+    expect(display.textContent).toContain('8')
+    expect(display.textContent).toContain('+')
+  })
+
   const requiredButtons = ['0','1','2','3','4','5','6','7','8','9','+','−','×','÷','=','C','⌫','.','%','+/-']
   test.each(requiredButtons)('renders button "%s"', (label) => {
     render(<Calculator />)

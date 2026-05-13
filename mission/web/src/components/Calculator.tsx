@@ -25,6 +25,7 @@ function evaluate(a: number, b: number, op: NonNullable<Op>): number {
 }
 
 function formatResult(n: number): string {
+  if (!Number.isFinite(n)) throw new Error('Invalid result')
   if (Number.isInteger(n)) return String(n)
   return parseFloat(n.toPrecision(12)).toString()
 }
