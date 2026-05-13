@@ -1,0 +1,14 @@
+
+> @mission/server@0.1.0 test /code/Multiagent/mission/packages/server
+> vitest run
+
+
+ RUN  v3.2.4 /code/Multiagent/mission/packages/server
+
+ ✓ __tests__/server.test.ts (6 tests) 139ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  18:01:27
+   Duration  1.05s (transform 223ms, setup 0ms, collect 422ms, tests 139ms, environment 0ms, prepare 160ms)
+
