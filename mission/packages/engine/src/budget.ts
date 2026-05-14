@@ -7,6 +7,8 @@ interface BudgetEntry {
   duration_seconds: number;
   exit_code: number;
   success: boolean;
+  input_tokens?: number;
+  output_tokens?: number;
 }
 
 export class BudgetTracker {
@@ -22,16 +24,19 @@ export class BudgetTracker {
   logAgentResult(opts: {
     role: string; featureId: string | null; durationSeconds: number;
     exitCode: number; success: boolean; detail?: string;
+    inputTokens?: number; outputTokens?: number;
   }): void {
     const now = new Date().toISOString();
     appendFileSync(join(this.logDir, `${opts.role}.jsonl`), JSON.stringify({
       timestamp: now, event: "agent_complete", role: opts.role,
       feature_id: opts.featureId, duration_seconds: opts.durationSeconds,
+      input_tokens: opts.inputTokens ?? 0, output_tokens: opts.outputTokens ?? 0,
       success: opts.success, detail: opts.detail ?? null,
     }) + "\n", "utf-8");
     this.updateBudget({
       role: opts.role, feature_id: opts.featureId,
       duration_seconds: opts.durationSeconds, exit_code: opts.exitCode, success: opts.success,
+      input_tokens: opts.inputTokens, output_tokens: opts.outputTokens,
     });
   }
 
@@ -42,10 +47,12 @@ export class BudgetTracker {
     }) + "\n", "utf-8");
   }
 
-  getSummary(): { entries: BudgetEntry[]; total_seconds: number; agent_runs: number } {
+  getSummary(): { entries: BudgetEntry[]; total_seconds: number; agent_runs: number; total_input_tokens: number; total_output_tokens: number } {
     const data = this.readBudget();
     const total = data.reduce((sum, e) => sum + e.duration_seconds, 0);
-    return { entries: data, total_seconds: total, agent_runs: data.length };
+    const totalInput = data.reduce((sum, e) => sum + (e.input_tokens ?? 0), 0);
+    const totalOutput = data.reduce((sum, e) => sum + (e.output_tokens ?? 0), 0);
+    return { entries: data, total_seconds: total, agent_runs: data.length, total_input_tokens: totalInput, total_output_tokens: totalOutput };
   }
 
   private updateBudget(entry: BudgetEntry): void {

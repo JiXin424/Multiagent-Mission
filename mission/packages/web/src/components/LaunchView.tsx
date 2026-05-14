@@ -30,6 +30,19 @@ export default function LaunchView({ lang }: Props) {
         const d = await r.json()
         setError(d.detail || 'Failed to start mission')
         setLaunching(false)
+      } else {
+        // Mission started — wait for WebSocket to push state, or poll
+        const poll = setInterval(async () => {
+          try {
+            const mr = await fetch('/api/mission')
+            if (mr.ok) {
+              clearInterval(poll)
+              setLaunching(false)
+            }
+          } catch {}
+        }, 1000)
+        // Safety timeout
+        setTimeout(() => { clearInterval(poll); setLaunching(false) }, 30000)
       }
     } catch {
       setError('Network error')

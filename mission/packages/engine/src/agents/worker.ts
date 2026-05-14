@@ -13,12 +13,22 @@ const TOOLS: Anthropic.Tool[] = [
 ];
 
 export class WorkerAgent extends Agent {
+  private readTool: ReadTool;
+  private writeTool: WriteTool;
+  private editTool: EditTool;
+  private bashTool: BashTool;
+
   constructor(workdir: string, feature: { id: string; title: string; description: string }, config: MissionConfig, promptDir = "prompts") {
     super({
       model: config.role_models.worker ?? config.model,
       systemPrompt: loadPromptTemplate(workdir, "worker", promptDir),
       tools: TOOLS, maxTurns: 80, maxTokens: 16000,
+      apiKey: config.api_key, baseURL: config.base_url,
     });
+    this.readTool = new ReadTool(workdir);
+    this.writeTool = new WriteTool(workdir);
+    this.editTool = new EditTool(workdir);
+    this.bashTool = new BashTool(workdir);
   }
 
   static buildPrompt(feature: { id: string; title: string; description: string }, workdir: string): string {
@@ -26,6 +36,18 @@ export class WorkerAgent extends Agent {
   }
 
   protected async executeTool(call: Anthropic.ToolUseBlock): Promise<ToolResultInfo> {
-    return { id: call.id, output: `Tool execution handled by base class override` };
+    const input = call.input as any;
+    try {
+      switch (call.name) {
+        case "Read": return { id: call.id, output: await this.readTool.execute(input) };
+        case "Write": return { id: call.id, output: await this.writeTool.execute(input) };
+        case "Edit": return { id: call.id, output: await this.editTool.execute(input) };
+        case "Bash": {
+          const r = await this.bashTool.execute(input);
+          return { id: call.id, output: `[exit ${r.exitCode}]\n${r.stdout}${r.stderr}` };
+        }
+        default: return { id: call.id, output: `Unknown tool: ${call.name}` };
+      }
+    } catch (err: any) { return { id: call.id, output: `Error: ${err.message}` }; }
   }
 }

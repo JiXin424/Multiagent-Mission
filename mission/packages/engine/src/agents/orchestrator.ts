@@ -20,6 +20,7 @@ export class OrchestratorAgent extends Agent {
       model: config.role_models.orchestrator ?? config.model,
       systemPrompt: loadPromptTemplate(workdir, "orchestrator", promptDir),
       tools: TOOLS, maxTurns: 30, maxTokens: 16000,
+      apiKey: config.api_key, baseURL: config.base_url,
     });
     this.writeTool = new WriteTool(workdir);
     this.readTool = new ReadTool(workdir);

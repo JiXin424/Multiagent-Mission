@@ -1,7 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import { StateManager, BudgetTracker } from "@mission/engine";
+import { StateManager, BudgetTracker, MissionEngine, getEventBus, resetEventBus } from "@mission/engine";
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
+
+let runningEngine: MissionEngine | null = null;
 
 export async function registerRoutes(app: FastifyInstance, opts: { workdir: string }) {
   const { workdir } = opts;
@@ -48,6 +50,48 @@ export async function registerRoutes(app: FastifyInstance, opts: { workdir: stri
   });
 
   app.get("/api/control/status", async () => {
-    return { running: false, error: null };
+    return { running: runningEngine !== null, error: null };
+  });
+
+  // Start a mission from the web dashboard
+  app.post("/api/control/run", async (req: any, reply) => {
+    if (runningEngine) return reply.code(409).send({ detail: "Mission already running" });
+
+    const { goal, auto_approve } = req.body as { goal?: string; auto_approve?: boolean };
+    if (!goal) return reply.code(400).send({ detail: "goal is required" });
+
+    const engine = new MissionEngine(workdir);
+    runningEngine = engine;
+
+    // Run async — don't block the response
+    const runPromise = engine.run(goal, { autoApprove: auto_approve ?? true });
+    runPromise.catch(() => {}).finally(() => { runningEngine = null; });
+
+    return { status: "started", goal };
+  });
+
+  // Test events endpoint — sends fake events through the bus for UI testing
+  app.post("/api/control/test-events", async () => {
+    const bus = getEventBus();
+    const roles = ["orchestrator", "worker", "validator"];
+    let i = 0;
+    const interval = setInterval(() => {
+      const role = roles[i % 3];
+      bus.emit("agent_stdout", {
+        type: "agent_stdout", role, feature_id: i < 3 ? null : `F00${(i % 3) + 1}`,
+        data: i < 3 ? `[STATUS] Test event ${i + 1} from ${role}` : `Token output from ${role}...`,
+        timestamp: Date.now() / 1000,
+      });
+      i++;
+      if (i >= 12) clearInterval(interval);
+    }, 500);
+    return { status: "sending test events" };
+  });
+
+  // Reset mission state
+  app.post("/api/control/reset", async () => {
+    runningEngine = null;
+    resetEventBus();
+    return { status: "reset" };
   });
 }

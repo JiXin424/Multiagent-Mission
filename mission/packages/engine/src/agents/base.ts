@@ -7,6 +7,8 @@ export interface AgentConfig {
   tools: Anthropic.Tool[];
   maxTurns: number;
   maxTokens: number;
+  apiKey?: string;
+  baseURL?: string;
 }
 
 export interface ToolCallInfo { id: string; name: string; input: any; }
@@ -26,7 +28,10 @@ export class Agent extends EventEmitter {
 
   constructor(config: AgentConfig) {
     super();
-    this.client = new Anthropic();
+    this.client = new Anthropic({
+      apiKey: config.apiKey || process.env.ANTHROPIC_AUTH_TOKEN || process.env.ANTHROPIC_API_KEY,
+      baseURL: config.baseURL || process.env.ANTHROPIC_BASE_URL,
+    });
     this.config = config;
   }
 

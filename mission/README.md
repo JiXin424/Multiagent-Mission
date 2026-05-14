@@ -1,103 +1,132 @@
-# Mission — Multi-Agent Mission Orchestration System
+# Mission
 
-基于 Factory Missions 架构的多智能体协作编排系统。人类决定 **做什么**，系统自动解决 **怎么做**。
+Multi-agent orchestration system powered by LLM agents. Three specialized roles — **Orchestrator**, **Worker**, and **Validator** — collaborate to decompose a goal into features, implement them sequentially, and validate the results.
 
-## 架构
+## Architecture
 
 ```
-Orchestrator (规划 + 验证合同)
-    ↓ 串行派发
-Worker (实现) → Validator (对抗性验证) → 下一个 Feature
-    ↺ 验证失败 → 重试（max 3次）→ 人工介入
+User Goal
+   │
+   ▼
+┌─────────────┐     features.json      ┌──────────┐     code + handoff     ┌───────────┐
+│ Orchestrator │ ─────────────────────▶ │  Worker  │ ─────────────────────▶ │ Validator │
+│  (plan)      │                        │ (implement)│                      │ (verify)  │
+└─────────────┘                        └──────────┘                        └───────────┘
+                                              │                                  │
+                                              └──────── serial loop ─────────────┘
+                                                 next feature inherits
+                                                 previous feature's codebase
 ```
 
-**核心原则：** 架构保证纪律，模型提供智能。每个 agent 都是独立的 Claude Code CLI 实例，通过 `.mission/` 目录下的文件进行结构化交接。
+**Key design decisions:**
 
-## 快速开始
+- **Three-role agent model** — Orchestrator decomposes, Worker implements, Validator checks
+- **Serial execution** — Features run one-by-one; each Worker inherits the full codebase from the previous
+- **File-based state** — `.mission/` directory is the sole communication medium between agents
+- **Validation-first** — Validation contracts are written before any implementation code
+- **Retry with backoff** — Failed validations retry up to `max_retries` before marking a feature as blocked
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Engine | TypeScript, Anthropic SDK, Zod |
+| Server | Fastify (REST + WebSocket) |
+| Frontend | React 18, TypeScript, TailwindCSS, Vite |
+| Monorepo | pnpm workspaces, Turborepo |
+| Testing | Vitest |
+
+## Packages
+
+| Package | Description |
+|---------|-------------|
+| `@mission/shared` | Shared Zod schemas and types |
+| `@mission/engine` | Core orchestration engine, agents, state management |
+| `@mission/server` | Fastify server with REST API + WebSocket |
+| `@mission/web` | React SPA — Mission Control dashboard |
+
+## Quick Start
 
 ```bash
-cd mission
-pip3 install pydantic pytest --break-system-packages
+# Install dependencies
+pnpm install
 
-# 运行测试
-make test
+# Build all packages
+pnpm build
 
-# 规划一个 Mission
-python3 main.py plan "构建用户注册和登录 API"
+# Start Mission Control dashboard
+pnpm mission serve
 
-# 审批计划
-python3 main.py approve
+# Run a mission (interactive REPL)
+pnpm mission "Build a REST API with user authentication"
 
-# 执行
-python3 main.py execute
-
-# 或一键运行
-python3 main.py run "构建用户注册和登录 API" --auto-approve
-
-# 查看状态
-python3 main.py status
+# Check mission status
+pnpm mission status
 ```
 
-## 项目结构
+## Configuration
 
-```
-mission/
-├── engine/                    # Python 编排引擎
-│   ├── models.py              # Pydantic 数据模型
-│   ├── config.py              # 配置加载
-│   ├── state_manager.py       # .mission/ 文件读写
-│   ├── agent_manager.py       # Claude CLI 实例管理
-│   └── mission_engine.py      # 核心调度循环
-├── prompts/                   # Prompt 模板（厚 Prompt 层）
-│   ├── orchestrator.md
-│   ├── worker.md
-│   └── validator.md
-├── tests/                     # 57 个测试
-├── main.py                    # CLI 入口
-├── pyproject.toml
-└── Makefile
-```
-
-## 三角色架构
-
-| 角色 | 职责 | CLI 调用 |
-|------|------|---------|
-| **Orchestrator** | 规划、需求澄清、验证合同生成 | `--append-system-prompt prompts/orchestrator.md` |
-| **Worker** | 功能实现、自验、Git 提交、交接报告 | `--append-system-prompt prompts/worker.md` |
-| **Validator** | 对抗性验证、代码审查、断言检查 | `--append-system-prompt prompts/validator.md` |
-
-## .mission/ 目录结构
-
-```
-.mission/
-├── mission.json              # Mission 元数据
-├── requirements.md           # 需求文档
-├── features.json             # Feature 列表 + 状态
-├── validation_contract.md    # 验证合同（断言集合）
-├── handoffs/F001_handoff.json    # Worker 交接报告
-├── validations/F001_validation.json  # Validator 验证报告
-├── logs/                     # Agent 日志
-├── budget.json               # Token/成本追踪
-└── config.json               # Mission 配置
-```
-
-## 配置
-
-在 `.mission/config.json` 中配置：
+Place a `.mission/config.json` in your project root:
 
 ```json
 {
-  "model": "sonnet",
+  "model": "claude-sonnet-4-20250514",
   "max_retries": 3,
-  "max_fix_ratio": 0.5,
-  "timeout_multiplier": 1.5,
-  "workspace_mode": "standalone",
-  "budget_usd": 10.0
+  "budget_usd": 10.0,
+  "role_models": {
+    "orchestrator": "claude-sonnet-4-20250514",
+    "worker": "claude-sonnet-4-20250514",
+    "validator": "claude-haiku-4-5-20251001"
+  }
 }
 ```
 
-## 设计文档
+The engine also reads `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` from the environment.
 
-- [完整设计规格](docs/superpowers/specs/2026-05-12-multi-agent-mission-design.md)
-- [Phase 1 实现计划](docs/superpowers/plans/2026-05-12-phase1-core-loop.md)
-- [视频笔记（灵感来源）](video_outline.md)
+## API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/mission` | Current mission metadata |
+| GET | `/api/features` | All features with status summary |
+| GET | `/api/features/:id` | Feature detail with handoff + validation |
+| GET | `/api/contract` | Validation contract |
+| GET | `/api/budget` | Budget usage summary |
+| GET | `/api/control/status` | Engine running state |
+| POST | `/api/control/run` | Start a new mission (`{ goal, auto_approve }`) |
+| POST | `/api/control/reset` | Reset mission state |
+| WS | `/ws` | Real-time agent event stream |
+
+## Development
+
+```bash
+# Build in watch mode (individual packages)
+pnpm dev:engine    # @mission/engine
+pnpm dev:server    # @mission/server
+pnpm dev:web       # @mission/web (Vite dev server)
+
+# Run tests
+pnpm test          # All packages via Turborepo
+```
+
+## `.mission/` Directory Structure
+
+```
+.mission/
+├── config.json                      # Mission configuration
+├── mission.json                     # Mission metadata (id, goal, status)
+├── features.json                    # Feature list with statuses
+├── validation_contract.md           # Validation contract
+├── handoffs/
+│   └── F001_handoff.json            # Worker handoff reports
+├── validations/
+│   └── F001_validation.json         # Validator reports
+├── logs/
+│   └── budget.json                  # Budget tracking log
+└── memory/
+    └── index.json                   # Mission history summaries
+```
+
+## License
+
+Private

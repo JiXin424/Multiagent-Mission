@@ -1,10 +1,12 @@
 import { randomUUID } from "crypto";
+import Anthropic from "@anthropic-ai/sdk";
 import { StateManager } from "./state.js";
 import { BudgetTracker } from "./budget.js";
 import { EventBus, getEventBus } from "./events.js";
 import { OrchestratorAgent } from "./agents/orchestrator.js";
 import { WorkerAgent } from "./agents/worker.js";
 import { ValidatorAgent } from "./agents/validator.js";
+import { buildSummaryPrompt } from "./agents/prompts.js";
 import { loadConfig } from "./config.js";
 import { saveMissionContext } from "./memory/index.js";
 import { MissionError, ErrorCodes } from "./errors.js";
@@ -41,7 +43,20 @@ export class MissionEngine {
 
   private pipeAgent(agent: { on: (e: string, fn: (...a: any[]) => void) => void }, role: string, featureId?: string): void {
     agent.on("token", (text: string) => this.emit(role, text, featureId));
-    agent.on("tool_use", (t: any) => this.emit(role, `[tool] ${t.name}`, featureId));
+    agent.on("tool_use", (t: any) => {
+      const detail = this.formatToolCall(t.name, t.input);
+      this.emit(role, `[tool] ${detail}`, featureId);
+    });
+  }
+
+  private formatToolCall(name: string, input: any): string {
+    switch (name) {
+      case "Bash": return `Bash: ${input.command}`;
+      case "Write": return `Write: ${input.file_path}`;
+      case "Read": return `Read: ${input.file_path}`;
+      case "Edit": return `Edit: ${input.file_path}`;
+      default: return name;
+    }
   }
 
   async plan(goal: string): Promise<void> {
@@ -59,6 +74,7 @@ export class MissionEngine {
     this.budget.logAgentResult({
       role: "orchestrator", featureId: null,
       durationSeconds: result.durationMs / 1000, exitCode: 0, success: true,
+      inputTokens: result.usage.input_tokens, outputTokens: result.usage.output_tokens,
     });
 
     const features = this.state.loadFeatures();
@@ -105,6 +121,7 @@ export class MissionEngine {
       this.budget.logAgentResult({
         role: "worker", featureId: feature.id,
         durationSeconds: workerResult.durationMs / 1000, exitCode: 0, success: true,
+        inputTokens: workerResult.usage.input_tokens, outputTokens: workerResult.usage.output_tokens,
       });
 
       this.emit("validator", `[${feature.id}] Validating...`, feature.id);
@@ -114,6 +131,7 @@ export class MissionEngine {
       this.budget.logAgentResult({
         role: "validator", featureId: feature.id,
         durationSeconds: validatorResult.durationMs / 1000, exitCode: 0, success: true,
+        inputTokens: validatorResult.usage.input_tokens, outputTokens: validatorResult.usage.output_tokens,
       });
 
       const validation = this.state.loadValidation(feature.id);
@@ -173,5 +191,53 @@ export class MissionEngine {
       if (v) validations[f.id] = v;
     }
     saveMissionContext(this.workdir, meta.id, meta.goal, features, handoffs, validations);
+  }
+
+  async summarize(onToken?: (text: string) => void): Promise<string | null> {
+    const meta = this.state.loadMetadata();
+    const fl = this.state.loadFeatures();
+    if (!meta || !fl) return null;
+
+    const features = fl.features.map(f => ({ id: f.id, title: f.title, description: f.description, status: f.status }));
+    const handoffs: Record<string, any> = {};
+    const validations: Record<string, any> = {};
+    for (const f of fl.features) {
+      const h = this.state.loadHandoff(f.id);
+      if (h) handoffs[f.id] = h;
+      const v = this.state.loadValidation(f.id);
+      if (v) validations[f.id] = v;
+    }
+
+    const prompt = buildSummaryPrompt(meta.goal, { features, handoffs, validations });
+    const client = new Anthropic({
+      apiKey: this.config.api_key || process.env.ANTHROPIC_AUTH_TOKEN || process.env.ANTHROPIC_API_KEY,
+      baseURL: this.config.base_url || process.env.ANTHROPIC_BASE_URL,
+    });
+
+    try {
+      const stream = client.messages.stream({
+        model: this.config.model,
+        max_tokens: 1024,
+        messages: [{ role: "user", content: prompt }],
+      });
+
+      stream.on("text", (text: string) => {
+        this.emit("summarizer", text);
+        onToken?.(text);
+      });
+
+      const msg = await stream.finalMessage();
+
+      this.budget.logAgentResult({
+        role: "summarizer", featureId: null,
+        durationSeconds: 0, exitCode: 0, success: true,
+        inputTokens: msg.usage.input_tokens, outputTokens: msg.usage.output_tokens,
+      });
+
+      const text = msg.content.filter((b): b is Anthropic.TextBlock => b.type === "text").map(b => b.text).join("");
+      return text || null;
+    } catch {
+      return null;
+    }
   }
 }

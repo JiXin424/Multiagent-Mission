@@ -1,4 +1,14 @@
+node_modules/
+dist/
+.turbo/
+tsconfig.tsbuildinfo
+*.log
+*.map
+.mission/
 __pycache__/
 *.pyc
-node_modules/
-.mission/
+.claude/
+.pytest_cache/
+skills-lock.json
+test_output.txt
+tmp/
